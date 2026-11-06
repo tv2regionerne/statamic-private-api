@@ -93,4 +93,11 @@ class UsersController extends ApiController
 
         return response('', 204);
     }
+
+    protected function allowedFilters()
+    {
+        return collect($this->privateApiAllowedFilters('users'))
+            ->reject(fn ($field) => in_array($field, ['password', 'password_hash']))
+            ->all();
+    }
 }
