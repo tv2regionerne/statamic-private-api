@@ -4,10 +4,10 @@ namespace Tv2regionerne\StatamicPrivateApi\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Statamic\Contracts\Globals\GlobalSet;
 use Statamic\Facades;
 use Statamic\Http\Controllers\API\ApiController;
 use Statamic\Http\Controllers\CP\Globals\GlobalsController as CpController;
-use Statamic\Query\ItemQueryBuilder;
 use Tv2regionerne\StatamicPrivateApi\Http\Resources\GlobalResource;
 use Tv2regionerne\StatamicPrivateApi\Traits\VerifiesPrivateAPI;
 
@@ -19,7 +19,7 @@ class GlobalsController extends ApiController
     {
         abort_if(! $this->resourcesAllowed('globals', ''), 404);
 
-        $query = (new ItemQueryBuilder)->withItems(Facades\GlobalSet::all());
+        $query = $this->authorizeIndex(GlobalSet::class, Facades\GlobalSet::all(...));
 
         return GlobalResource::collection(
             $this->filterSortAndPaginate($query)
@@ -44,6 +44,7 @@ class GlobalsController extends ApiController
     public function show($global)
     {
         $global = $this->globalFromHandle($global);
+        $this->authorize('view', $global);
 
         return GlobalResource::make($global);
     }
@@ -71,7 +72,7 @@ class GlobalsController extends ApiController
     {
         $global = $this->globalFromHandle($global);
 
-        abort_if(! $this->resourcesAllowed('globals', $global->handle()), 404);
+        $this->authorize('delete', $global);
 
         $global->delete();
 

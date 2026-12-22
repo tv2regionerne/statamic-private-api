@@ -15,6 +15,8 @@ class NavTreesController extends ApiController
     public function show(Request $request, $nav)
     {
         $nav = $this->navFromHandle($nav);
+        $tree = $nav->in($request->site ?? Facades\Site::selected()->handle()) ?? abort(404);
+        $this->authorize('view', $tree);
 
         return (new CpController($request))->index($request, $nav->handle());
     }
@@ -27,7 +29,9 @@ class NavTreesController extends ApiController
             $request->merge(['site' => Facades\Site::selected()->handle()]);
         }
 
-        $nav->in($request->site)->tree($request->pages ?? [])->save();
+        $tree = $nav->in($request->site) ?? abort(404);
+        $this->authorize('edit', $tree);
+        $tree->tree($request->pages ?? [])->save();
 
         return (new CpController($request))->index($request, $nav->handle());
     }

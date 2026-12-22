@@ -1,6 +1,15 @@
 <?php
 
 use Statamic\Facades;
+use Statamic\Support\Arr;
+
+it('returns 403 without permission to view form submissions', function () {
+    $form = tap(Facades\Form::make('contact'))->save();
+
+    $this->actingAs(makeUserWithPermissions())
+        ->getJson(route('private.forms.submissions.index', ['contact']))->assertForbidden();
+    $form->delete();
+});
 
 it('gets submissions', function () {
     $form = tap(Facades\Form::make('test'))->save();
@@ -62,7 +71,7 @@ it('gets individual submissions', function () {
 
     $json = $response->json();
 
-    $this->assertSame($submission1->id(), \Statamic\Support\Arr::get($json, 'data.id'));
+    $this->assertSame($submission1->id(), Arr::get($json, 'data.id'));
 
     $this->get(route('private.forms.submissions.show', ['form' => $form->handle(), 'id' => 'none']))
         ->assertNotFound();

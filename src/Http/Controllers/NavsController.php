@@ -4,10 +4,10 @@ namespace Tv2regionerne\StatamicPrivateApi\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Statamic\Contracts\Structures\Nav;
 use Statamic\Facades;
 use Statamic\Http\Controllers\API\ApiController;
 use Statamic\Http\Controllers\CP\Navigation\NavigationController as CpController;
-use Statamic\Query\ItemQueryBuilder;
 use Tv2regionerne\StatamicPrivateApi\Http\Resources\NavResource;
 use Tv2regionerne\StatamicPrivateApi\Traits\VerifiesPrivateAPI;
 
@@ -19,7 +19,7 @@ class NavsController extends ApiController
     {
         abort_if(! $this->resourcesAllowed('navs', ''), 404);
 
-        $query = (new ItemQueryBuilder)->withItems(Facades\Nav::all());
+        $query = $this->authorizeIndex(Nav::class, Facades\Nav::all(...));
 
         return NavResource::collection(
             $this->filterSortAndPaginate($query)

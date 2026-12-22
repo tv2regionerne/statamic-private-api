@@ -3,6 +3,12 @@
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Statamic\Facades;
+use Statamic\Support\Arr;
+
+it('returns 403 for the container list without permissions', function () {
+    $this->actingAs(makeUserWithPermissions())
+        ->getJson(route('private.asset-containers.index'))->assertForbidden();
+});
 
 it('gets containers', function () {
     Storage::fake('test');
@@ -60,7 +66,7 @@ it('gets updates a container', function () {
 
     $json = $response->json();
 
-    $this->assertSame('new title', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('new title', Arr::get($json, 'data.title'));
     $this->assertSame('new title', $container->title());
 });
 
@@ -111,6 +117,6 @@ it('creates a container', function () {
 
     $json = $response->json();
 
-    $this->assertSame('test', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('test', Arr::get($json, 'data.title'));
     $this->assertSame('test', Facades\AssetContainer::all()->first()->title());
 });

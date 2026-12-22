@@ -2,10 +2,27 @@
 
 namespace Tv2regionerne\StatamicPrivateApi\Traits;
 
+use Closure;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Statamic\Query\ItemQueryBuilder;
 
 trait VerifiesPrivateAPI
 {
+    /**
+     * @param  class-string  $contract
+     * @param  Closure(): Collection  $loadItems
+     */
+    private function authorizeIndex(string $contract, Closure $loadItems): ItemQueryBuilder
+    {
+        $this->authorize('index', $contract);
+
+        return (new ItemQueryBuilder)->withItems(
+            $loadItems()->filter(fn ($item) => Gate::allows('view', $item))->values()
+        );
+    }
+
     public function resourcesAllowed(string $type, string $key): bool
     {
         $resources = config('private-api.resources.'.$type);
