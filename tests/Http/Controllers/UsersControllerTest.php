@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Event;
 use Statamic\Facades;
+use Statamic\Support\Arr;
 
 it('gets users', function () {
     $user = tap(Facades\User::make()->email('test@test2.com'))->save();
@@ -43,7 +44,7 @@ it('gets individual users', function () {
 
     $json = $response->json();
 
-    $this->assertSame($user->id(), \Statamic\Support\Arr::get($json, 'data.id'));
+    $this->assertSame($user->id(), Arr::get($json, 'data.id'));
 
     $this->get(route('private.users.show', ['id' => 'none']))
         ->assertNotFound();
@@ -79,7 +80,7 @@ it('creates a user', function () {
 
     $json = $response->json();
 
-    $this->assertSame('test@test3.com', \Statamic\Support\Arr::get($json, 'data.email'));
+    $this->assertSame('test@test3.com', Arr::get($json, 'data.email'));
 });
 
 it('returns validation errors when creating a user', function () {

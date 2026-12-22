@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Tv2regionerne\StatamicPrivateApi\Facades\PrivateApi;
 use Tv2regionerne\StatamicPrivateApi\Http\Controllers;
@@ -11,7 +12,7 @@ Route::prefix(config('private-api.route'))
         Route::name('private.')
             ->group(function () {
 
-                Route::get('/ping', function (Illuminate\Http\Request $request) {
+                Route::get('/ping', function (Request $request) {
                     return $request->user();
                 });
 
