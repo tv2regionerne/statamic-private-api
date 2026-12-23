@@ -2,6 +2,29 @@
 
 use Illuminate\Support\Facades\Event;
 use Statamic\Facades;
+use Statamic\Support\Arr;
+
+it('returns 403 for taxonomy terms and preserves the term', function () {
+    $taxonomy = tap(Facades\Taxonomy::make('topics'))->save();
+    Facades\Term::make()->taxonomy($taxonomy)->inDefaultLocale()->slug('news')->data([])->save();
+    $this->actingAs(makeUserWithPermissions());
+
+    $this->getJson(route('private.taxonomies.terms.index', ['topics']))->assertForbidden();
+    $this->getJson(route('private.taxonomies.terms.show', ['topics', 'news']))->assertForbidden();
+    $this->deleteJson(route('private.taxonomies.terms.destroy', ['topics', 'news']))->assertForbidden();
+    expect(Facades\Term::find('topics::news'))->not->toBeNull();
+});
+
+it('requires delete permission for the specific taxonomy', function () {
+    foreach (['topics', 'tags'] as $handle) {
+        $taxonomy = tap(Facades\Taxonomy::make($handle))->save();
+        Facades\Term::make()->taxonomy($taxonomy)->inDefaultLocale()->slug('news')->data([])->save();
+    }
+    $this->actingAs(makeUserWithPermissions('delete topics terms', 'edit tags terms'));
+
+    $this->deleteJson(route('private.taxonomies.terms.destroy', ['tags', 'news']))->assertForbidden();
+    $this->deleteJson(route('private.taxonomies.terms.destroy', ['topics', 'news']))->assertNoContent();
+});
 
 it('gets terms', function () {
     $taxonomy = tap(Facades\Taxonomy::make('test'))->save();
@@ -64,7 +87,7 @@ it('gets individual terms', function () {
 
     $json = $response->json();
 
-    $this->assertSame($term1->id(), \Statamic\Support\Arr::get($json, 'data.id'));
+    $this->assertSame($term1->id(), Arr::get($json, 'data.id'));
 
     $this->get(route('private.taxonomies.terms.show', ['taxonomy' => $taxonomy->handle(), 'term' => 'none']))
         ->assertNotFound();
@@ -87,7 +110,7 @@ it('gets updates an term', function () {
 
     $json = $response->json();
 
-    $this->assertSame('test', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('test', Arr::get($json, 'data.title'));
     $this->assertSame('test', $term1->fresh()->get('title'));
 });
 
@@ -125,7 +148,7 @@ it('creates a term', function () {
 
     $json = $response->json();
 
-    $this->assertSame('test', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('test', Arr::get($json, 'data.title'));
     $this->assertSame('test', Facades\Term::all()->first()->get('title'));
 });
 

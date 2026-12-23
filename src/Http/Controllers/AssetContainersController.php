@@ -4,10 +4,10 @@ namespace Tv2regionerne\StatamicPrivateApi\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Statamic\Contracts\Assets\AssetContainer;
 use Statamic\Facades;
 use Statamic\Http\Controllers\API\ApiController;
 use Statamic\Http\Controllers\CP\Assets\AssetContainersController as CpController;
-use Statamic\Query\ItemQueryBuilder;
 use Tv2regionerne\StatamicPrivateApi\Http\Resources\AssetContainerResource;
 use Tv2regionerne\StatamicPrivateApi\Traits\VerifiesPrivateAPI;
 
@@ -19,7 +19,7 @@ class AssetContainersController extends ApiController
     {
         abort_if(! $this->resourcesAllowed('assets', ''), 404);
 
-        $query = (new ItemQueryBuilder)->withItems(Facades\AssetContainer::all());
+        $query = $this->authorizeIndex(AssetContainer::class, Facades\AssetContainer::all(...));
 
         return AssetContainerResource::collection(
             $this->filterSortAndPaginate($query)

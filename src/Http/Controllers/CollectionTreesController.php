@@ -16,6 +16,7 @@ class CollectionTreesController extends ApiController
     public function show(Request $request, $collection)
     {
         $collection = $this->collectionFromHandle($collection);
+        $this->authorize('view', $collection);
 
         return (new CpController($request))->index($request, $collection);
     }

@@ -1,6 +1,27 @@
 <?php
 
 use Statamic\Facades;
+use Statamic\Support\Arr;
+
+it('returns 403 for global variables without permissions', function () {
+    $site = Facades\Site::default()->handle();
+    $global = Facades\GlobalSet::make('footer');
+    $global->addLocalization($global->makeLocalization($site))->save();
+    $this->actingAs(makeUserWithPermissions());
+
+    $this->getJson(route('private.globals.variables.show', ['footer', $site]))->assertForbidden();
+    $this->patchJson(route('private.globals.variables.update', ['footer', $site]))->assertForbidden();
+});
+
+it('allows editing values with permission for the global set', function () {
+    $site = Facades\Site::default()->handle();
+    $global = Facades\GlobalSet::make('footer');
+    $global->addLocalization($global->makeLocalization($site)->data(['copyright' => 'Before']))->save();
+
+    $this->actingAs(makeUserWithPermissions('edit footer globals'))
+        ->patchJson(route('private.globals.variables.update', ['footer', $site]), ['copyright' => 'After'])
+        ->assertOk()->assertJsonPath('data.copyright', 'After');
+});
 
 it('gets variables', function () {
     Facades\Site::setConfig(['sites' => [
@@ -23,6 +44,8 @@ it('gets variables', function () {
 });
 
 it('updates a variable', function () {
+    $this->actingAs(makeUser());
+
     Facades\Site::setConfig(['sites' => [
         'en' => ['url' => 'http://domain.com/', 'locale' => 'en'],
     ]]);
@@ -41,5 +64,5 @@ it('updates a variable', function () {
 
     $json = $response->json();
 
-    $this->assertSame('no', \Statamic\Support\Arr::get($json, 'data.test'));
+    $this->assertSame('no', Arr::get($json, 'data.test'));
 });

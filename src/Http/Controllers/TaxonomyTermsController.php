@@ -17,6 +17,7 @@ class TaxonomyTermsController extends ApiController
     public function index($taxonomy)
     {
         $taxonomy = $this->taxonomyFromHandle($taxonomy);
+        $this->authorize('view', $taxonomy);
 
         $with = $taxonomy->termBlueprints()
             ->flatMap(fn ($blueprint) => $blueprint->fields()->all())
@@ -33,6 +34,7 @@ class TaxonomyTermsController extends ApiController
         $term = $this->termFromSlug($term, $taxonomy);
 
         $this->abortIfInvalid($term, $taxonomy);
+        $this->authorize('view', $term);
 
         return app(TermResource::class)::make($term);
     }
@@ -78,6 +80,7 @@ class TaxonomyTermsController extends ApiController
 
         $this->abortIfInvalid($term, $taxonomy);
 
+        $this->authorize('delete', $term);
         $term->delete();
 
         return response('', 204);

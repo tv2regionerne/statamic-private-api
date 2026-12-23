@@ -2,6 +2,35 @@
 
 use Illuminate\Support\Facades\Event;
 use Statamic\Facades;
+use Statamic\Support\Arr;
+
+it('returns 403 for the global set list without permissions', function () {
+    $this->actingAs(makeUserWithPermissions())
+        ->getJson(route('private.globals.index'))->assertForbidden();
+});
+
+it('returns 403 for a global set without permissions and leaves it intact', function () {
+    Facades\GlobalSet::make('footer')->save();
+    $this->actingAs(makeUserWithPermissions());
+
+    $this->getJson(route('private.globals.show', ['footer']))->assertForbidden();
+    $this->deleteJson(route('private.globals.destroy', ['footer']))->assertForbidden();
+    expect(Facades\GlobalSet::find('footer'))->not->toBeNull();
+});
+
+it('returns 403 when a variable editor tries to delete the set', function () {
+    Facades\GlobalSet::make('footer')->save();
+
+    $this->actingAs(makeUserWithPermissions('edit footer globals'))
+        ->deleteJson(route('private.globals.destroy', ['footer']))->assertForbidden();
+});
+
+it('allows a globals administrator to delete a set', function () {
+    Facades\GlobalSet::make('footer')->save();
+
+    $this->actingAs(makeUserWithPermissions('configure globals'))
+        ->deleteJson(route('private.globals.destroy', ['footer']))->assertNoContent();
+});
 
 it('gets globals', function () {
     $global1 = tap(Facades\GlobalSet::make('test'))->save();
@@ -57,7 +86,7 @@ it('updates a global', function () {
 
     $json = $response->json();
 
-    $this->assertSame('new title', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('new title', Arr::get($json, 'data.title'));
     $this->assertSame('new title', Facades\GlobalSet::find('test')->title());
 });
 
@@ -91,7 +120,7 @@ it('creates a global', function () {
 
     $json = $response->json();
 
-    $this->assertSame('test', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('test', Arr::get($json, 'data.title'));
     $this->assertSame('test', Facades\GlobalSet::all()->first()->title());
 });
 

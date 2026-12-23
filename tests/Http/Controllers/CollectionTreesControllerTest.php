@@ -1,6 +1,14 @@
 <?php
 
 use Statamic\Facades;
+use Statamic\Support\Arr;
+
+it('returns 403 without permission to view the collection tree', function () {
+    Facades\Collection::make('news')->save();
+
+    $this->actingAs(makeUserWithPermissions())
+        ->getJson(route('private.collections.trees.show', ['news']))->assertForbidden();
+});
 
 it('doesnt get a tree from a missing collection', function () {
     $this->actingAs(makeUser());
@@ -64,6 +72,6 @@ it('updates a tree', function () {
 
     $json = $response->json();
 
-    $this->assertCount(2, \Statamic\Support\Arr::get($json, 'pages'));
-    $this->assertSame('test2', \Statamic\Support\Arr::get($json, 'pages.0.id'));
+    $this->assertCount(2, Arr::get($json, 'pages'));
+    $this->assertSame('test2', Arr::get($json, 'pages.0.id'));
 });

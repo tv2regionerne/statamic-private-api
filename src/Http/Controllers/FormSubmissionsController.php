@@ -17,6 +17,7 @@ class FormSubmissionsController extends ApiController
     public function index($form)
     {
         $form = $this->formFromHandle($form);
+        $this->authorize('view', $form);
 
         $query = (new ItemQueryBuilder)->withItems($form->submissions());
 

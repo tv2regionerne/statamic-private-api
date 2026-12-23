@@ -1,6 +1,29 @@
 <?php
 
 use Statamic\Facades;
+use Statamic\Support\Arr;
+
+it('returns 403 for navigation trees without permissions', function () {
+    $site = Facades\Site::default()->handle();
+    $nav = tap(Facades\Nav::make('menu'))->save();
+    $nav->makeTree($site)->save();
+    $this->actingAs(makeUserWithPermissions());
+
+    $this->getJson(route('private.navs.trees.show', ['menu', 'site' => $site]))->assertForbidden();
+    $this->patchJson(route('private.navs.trees.update', ['menu']), ['site' => $site])->assertForbidden();
+});
+
+it('limits navigation edits to the permitted menu', function () {
+    $site = Facades\Site::default()->handle();
+    foreach (['menu', 'footer'] as $handle) {
+        $nav = tap(Facades\Nav::make($handle))->save();
+        $nav->makeTree($site)->save();
+    }
+    $this->actingAs(makeUserWithPermissions('edit menu nav', 'view footer nav'));
+
+    $this->patchJson(route('private.navs.trees.update', ['menu']), ['site' => $site])->assertOk();
+    $this->patchJson(route('private.navs.trees.update', ['footer']), ['site' => $site])->assertForbidden();
+});
 
 it('doesnt get a tree from a missing nav', function () {
     $this->actingAs(makeUser());
@@ -56,6 +79,6 @@ it('updates a tree', function () {
 
     $json = $response->json();
 
-    $this->assertCount(2, \Statamic\Support\Arr::get($json, 'pages'));
-    $this->assertSame('test2', \Statamic\Support\Arr::get($json, 'pages.0.id'));
+    $this->assertCount(2, Arr::get($json, 'pages'));
+    $this->assertSame('test2', Arr::get($json, 'pages.0.id'));
 });

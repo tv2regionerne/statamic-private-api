@@ -2,6 +2,12 @@
 
 use Illuminate\Support\Facades\Event;
 use Statamic\Facades;
+use Statamic\Support\Arr;
+
+it('returns 403 for the form list without permissions', function () {
+    $this->actingAs(makeUserWithPermissions())
+        ->getJson(route('private.forms.index'))->assertForbidden();
+});
 
 it('gets forms', function () {
     $form1 = tap(Facades\Form::make('test'))->save();
@@ -57,7 +63,7 @@ it('gets updates a form', function () {
 
     $json = $response->json();
 
-    $this->assertSame('new title', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('new title', Arr::get($json, 'data.title'));
     $this->assertSame('new title', Facades\Form::find('test')->title());
 });
 
@@ -93,7 +99,7 @@ it('creates a form', function () {
 
     $json = $response->json();
 
-    $this->assertSame('test', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('test', Arr::get($json, 'data.title'));
     $this->assertSame('test', Facades\Form::all()->first()->title());
 });
 

@@ -4,10 +4,10 @@ namespace Tv2regionerne\StatamicPrivateApi\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Statamic\Contracts\Taxonomies\Taxonomy;
 use Statamic\Facades;
 use Statamic\Http\Controllers\API\ApiController;
 use Statamic\Http\Controllers\CP\Taxonomies\TaxonomiesController as CpController;
-use Statamic\Query\ItemQueryBuilder;
 use Tv2regionerne\StatamicPrivateApi\Http\Resources\TaxonomyResource;
 use Tv2regionerne\StatamicPrivateApi\Traits\VerifiesPrivateAPI;
 
@@ -19,7 +19,7 @@ class TaxonomiesController extends ApiController
     {
         abort_if(! $this->resourcesAllowed('taxonomies', ''), 404);
 
-        $query = (new ItemQueryBuilder)->withItems(Facades\Taxonomy::all());
+        $query = $this->authorizeIndex(Taxonomy::class, Facades\Taxonomy::all(...));
 
         return TaxonomyResource::collection(
             $this->filterSortAndPaginate($query)

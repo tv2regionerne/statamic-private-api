@@ -2,6 +2,21 @@
 
 use Illuminate\Support\Facades\Event;
 use Statamic\Facades;
+use Statamic\Support\Arr;
+
+it('returns 403 for the collection list without permissions', function () {
+    $this->actingAs(makeUserWithPermissions())
+        ->getJson(route('private.collections.index'))->assertForbidden();
+});
+
+it('only paginates collections the user can view', function () {
+    Facades\Collection::make('hidden')->save();
+    Facades\Collection::make('news')->save();
+
+    $this->actingAs(makeUserWithPermissions('view news entries'))
+        ->getJson(route('private.collections.index', ['limit' => 1]))
+        ->assertOk()->assertJsonPath('data.0.handle', 'news')->assertJsonPath('meta.total', 1);
+});
 
 it('gets collections', function () {
     $collection1 = tap(Facades\Collection::make('test'))->save();
@@ -57,7 +72,7 @@ it('gets updates a collection', function () {
 
     $json = $response->json();
 
-    $this->assertSame('new title', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('new title', Arr::get($json, 'data.title'));
     $this->assertSame('new title', $collection->title());
 });
 
@@ -91,7 +106,7 @@ it('creates a collection', function () {
 
     $json = $response->json();
 
-    $this->assertSame('test', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('test', Arr::get($json, 'data.title'));
     $this->assertSame('test', Facades\Collection::all()->first()->title());
 });
 

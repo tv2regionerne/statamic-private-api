@@ -21,14 +21,19 @@ class GlobalVariablesController extends ApiController
             abort(404);
         }
 
-        return GlobalVariablesResource::make($global->in($site->handle()));
+        $variables = $global->in($site->handle()) ?? abort(404);
+        $this->authorize('view', $variables);
+
+        return GlobalVariablesResource::make($variables);
     }
 
     public function update(Request $request, $handle, ?string $site = null)
     {
         $global = $this->globalFromHandle($handle);
         $site = $site ? Facades\Site::get($site) : Facades\Site::default();
-        $set = $global->in($site->handle());
+        abort_unless($site, 404);
+        $set = $global->in($site->handle()) ?? abort(404);
+        $this->authorize('edit', $set);
 
         try {
             $data = $this->show($handle, $site->handle())->toArray($request)['data'] ?? [];

@@ -4,6 +4,14 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Statamic\Facades;
+use Statamic\Support\Arr;
+
+it('returns 403 without permission to view container assets', function () {
+    Facades\AssetContainer::make('images')->disk('local')->save();
+
+    $this->actingAs(makeUserWithPermissions())
+        ->getJson(route('private.asset-containers.assets.index', ['images']))->assertForbidden();
+});
 
 it('gets assets', function () {
     Storage::fake('test');
@@ -73,7 +81,7 @@ it('gets individual assets', function () {
 
     $json = $response->json();
 
-    $this->assertSame($asset1->id(), \Statamic\Support\Arr::get($json, 'data.id'));
+    $this->assertSame($asset1->id(), Arr::get($json, 'data.id'));
 
     $this->get(route('private.asset-containers.assets.show', ['asset_container' => $container->handle(), 'id' => 'none']))
         ->assertNotFound();
@@ -121,7 +129,7 @@ it('creates an asset from an upload', function () {
 
     $json = $response->json();
 
-    $this->assertSame('test1.txt', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('test1.txt', Arr::get($json, 'data.title'));
     $this->assertSame('test1.txt', Facades\Asset::all()->first()->path());
     Storage::disk('test')->assertExists('test1.txt');
 });

@@ -2,6 +2,12 @@
 
 use Illuminate\Support\Facades\Event;
 use Statamic\Facades;
+use Statamic\Support\Arr;
+
+it('returns 403 for the navigation list without permissions', function () {
+    $this->actingAs(makeUserWithPermissions())
+        ->getJson(route('private.navs.index'))->assertForbidden();
+});
 
 it('gets navs', function () {
     $nav1 = tap(Facades\Nav::make('test'))->save();
@@ -57,7 +63,7 @@ it('gets updates a nav', function () {
 
     $json = $response->json();
 
-    $this->assertSame('new title', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('new title', Arr::get($json, 'data.title'));
     $this->assertSame('new title', $nav->title());
 });
 
@@ -91,7 +97,7 @@ it('creates a nav', function () {
 
     $json = $response->json();
 
-    $this->assertSame('test', \Statamic\Support\Arr::get($json, 'data.title'));
+    $this->assertSame('test', Arr::get($json, 'data.title'));
     $this->assertSame('test', Facades\Nav::all()->first()->title());
 });
 
